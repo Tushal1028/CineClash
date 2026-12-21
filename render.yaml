@@ -1,0 +1,14 @@
+# Render Blueprint: one free web service that serves both the website and the game server.
+services:
+  - type: web
+    name: cineclash
+    runtime: node
+    plan: free
+    buildCommand: npm ci --include=dev && npm run build
+    startCommand: npm start
+    healthCheckPath: /healthz
+    envVars:
+      - key: NODE_VERSION
+        value: 22
+      - key: TMDB_API_KEY
+        sync: false # you paste this in the Render dashboard; it is never stored in git

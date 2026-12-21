@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="CineClash">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#7c3aed"/><stop offset=".55" stop-color="#ff3f9a"/><stop offset="1" stop-color="#ffa21a"/>
+    </linearGradient>
+    <linearGradient id="play" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ff5fa8"/><stop offset="1" stop-color="#ffab2e"/>
+    </linearGradient>
+    <clipPath id="barClip"><rect x="92" y="140" width="328" height="64" rx="16"/></clipPath>
+    <clipPath id="bar2Clip"><rect x="92" y="212" width="328" height="42" rx="12"/></clipPath>
+  </defs>
+  <rect width="512" height="512" rx="116" fill="url(#bg)"/>
+  <circle cx="420" cy="92" r="150" fill="#fff" opacity=".08"/>
+  <!-- clapperboard body -->
+  <rect x="92" y="226" width="328" height="206" rx="30" fill="#fff" stroke="#1b1140" stroke-width="14"/>
+  <!-- lower (fixed) clapper bar -->
+  <rect x="92" y="212" width="328" height="42" rx="12" fill="#1b1140"/>
+  <g clip-path="url(#bar2Clip)">
+    <polygon points="118,212 160,212 142,254 100,254" fill="#ffe135"/>
+    <polygon points="190,212 232,212 214,254 172,254" fill="#2ee6a8"/>
+    <polygon points="262,212 304,212 286,254 244,254" fill="#33b8ff"/>
+    <polygon points="334,212 376,212 358,254 316,254" fill="#ff5fa8"/>
+    <polygon points="406,212 448,212 430,254 388,254" fill="#ffe135"/>
+  </g>
+  <!-- upper (open) clapper bar, tilted -->
+  <g transform="rotate(-14 100 208)">
+    <rect x="92" y="140" width="328" height="64" rx="16" fill="#1b1140"/>
+    <g clip-path="url(#barClip)">
+      <polygon points="118,140 168,140 146,204 96,204" fill="#ffe135"/>
+      <polygon points="204,140 254,140 232,204 182,204" fill="#2ee6a8"/>
+      <polygon points="290,140 340,140 318,204 268,204" fill="#33b8ff"/>
+      <polygon points="376,140 426,140 404,204 354,204" fill="#ff5fa8"/>
+    </g>
+  </g>
+  <circle cx="100" cy="208" r="11" fill="#fff" stroke="#1b1140" stroke-width="6"/>
+  <!-- play button -->
+  <polygon points="222,292 222,396 318,344" fill="url(#play)" stroke="#1b1140" stroke-width="14" stroke-linejoin="round"/>
+  <!-- clash sparks -->
+  <g fill="#fff" stroke="#1b1140" stroke-width="6" stroke-linejoin="round">
+    <path d="M404 88l9 24 24 9-24 9-9 24-9-24-24-9 24-9z"/>
+    <path d="M448 150l5 13 13 5-13 5-5 13-5-13-13-5 13-5z"/>
+  </g>
+</svg>

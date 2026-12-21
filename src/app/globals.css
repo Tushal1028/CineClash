@@ -1,0 +1,71 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root { color-scheme: dark; }
+html, body { height: 100%; }
+body {
+  font-family: 'Fredoka Variable', system-ui, sans-serif;
+  color: #fff;
+  background: #1b1140;
+  overflow-x: hidden;
+  -webkit-tap-highlight-color: transparent;
+}
+* { scrollbar-width: thin; scrollbar-color: rgba(255,255,255,.35) transparent; }
+
+@layer components {
+  .glass {
+    background: linear-gradient(160deg, rgba(255,255,255,.24), rgba(255,255,255,.08));
+    border: 2px solid rgba(255,255,255,.3);
+    backdrop-filter: blur(16px) saturate(1.2);
+    box-shadow: 0 12px 40px rgba(20,8,60,.38), inset 0 1.5px 0 rgba(255,255,255,.45), inset 0 -2px 0 rgba(20,8,60,.12);
+  }
+  .sticker {
+    background: #fff; color: #1b1140; border-radius: 1rem;
+    box-shadow: 0 4px 0 rgba(27,17,64,.25);
+  }
+  .chunky {
+    position: relative; font-weight: 700; letter-spacing: .02em; text-transform: uppercase;
+    border-radius: 1.1rem; padding: .85rem 1.6rem; color: #fff;
+    transition: transform .08s ease, box-shadow .08s ease, filter .15s ease;
+    box-shadow: 0 6px 0 var(--edge), 0 14px 22px rgba(10,4,40,.35);
+    text-shadow: 0 2px 0 rgba(0,0,0,.2);
+  }
+  .chunky:hover:not(:disabled) { filter: brightness(1.08); transform: translateY(-2px); }
+  .chunky:active:not(:disabled) { transform: translateY(5px); box-shadow: 0 1px 0 var(--edge), 0 4px 8px rgba(10,4,40,.35); }
+  .chunky:disabled { opacity: .45; cursor: not-allowed; filter: grayscale(.4); }
+  .field {
+    width: 100%; border-radius: 1rem; padding: .8rem 1rem; font-weight: 600;
+    background: rgba(255,255,255,.95); color: #1b1140; outline: none;
+    border: 3px solid transparent; box-shadow: inset 0 3px 0 rgba(27,17,64,.08);
+  }
+  .field:focus { border-color: #ffb020; box-shadow: inset 0 3px 0 rgba(27,17,64,.08), 0 0 0 4px rgba(255,176,32,.35); }
+  .field::placeholder { color: rgba(27,17,64,.4); }
+  .pill {
+    border-radius: 999px; padding: .35rem .9rem; font-weight: 600; font-size: .85rem;
+    border: 2px solid rgba(255,255,255,.35); background: rgba(255,255,255,.12);
+    transition: all .15s ease; cursor: pointer;
+  }
+  .pill:hover:not(:disabled) { background: rgba(255,255,255,.26); transform: translateY(-1px); }
+  .pill:active:not(:disabled) { transform: translateY(1px); }
+  .pill:focus-visible, .chunky:focus-visible { outline: 3px solid #ffd23f; outline-offset: 2px; }
+  .pill[data-on='true'] { background: #fff; color: #1b1140; border-color: #fff; box-shadow: 0 3px 0 rgba(27,17,64,.3); }
+  .pill:disabled { cursor: default; opacity: .8; }
+}
+
+@keyframes float { 0%,100% { transform: translateY(0) rotate(var(--r,0deg)); } 50% { transform: translateY(-26px) rotate(calc(var(--r,0deg) + 14deg)); } }
+@keyframes bob { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+@keyframes popIn { 0% { transform: scale(.3) translateY(10px); opacity: 0; } 70% { transform: scale(1.15); opacity: 1; } 100% { transform: scale(1); } }
+@keyframes emojiRise { 0% { transform: translateY(10px) scale(.2); opacity: 0; } 20% { transform: translateY(-4px) scale(1.3); opacity: 1; } 100% { transform: translateY(-26px) scale(1); opacity: 0; } }
+@keyframes pulseGlow { 0%,100% { box-shadow: 0 0 0 0 rgba(255,80,80,.7); } 50% { box-shadow: 0 0 0 16px rgba(255,80,80,0); } }
+@keyframes bubbleRise { 0% { transform: translateY(10px) scale(.2); opacity: 0; } 15% { transform: translateY(-4px) scale(1.15); opacity: 1; } 25% { transform: translateY(-4px) scale(1); } 85% { opacity: 1; } 100% { transform: translateY(-22px) scale(1); opacity: 0; } }
+@keyframes confetti { 0% { transform: translate3d(0,-10vh,0) rotate(0); opacity: 1; } 100% { transform: translate3d(var(--dx,0),110vh,0) rotate(720deg); opacity: .9; } }
+@keyframes shine { 0% { background-position: -200% 0; } 100% { background-position: 200% 0; } }
+@keyframes wiggle { 0%,100% { transform: rotate(-3deg); } 50% { transform: rotate(3deg); } }
+.animate-float { animation: float var(--d,9s) ease-in-out infinite; }
+.animate-bob { animation: bob 2.4s ease-in-out infinite; }
+.animate-pop { animation: popIn .45s cubic-bezier(.2,1.4,.4,1) both; }
+.animate-wiggle { animation: wiggle 1.2s ease-in-out infinite; }
+.bubble-rise { animation: bubbleRise 2.2s ease-out forwards; pointer-events: none; }
+.emoji-rise { animation: emojiRise 2.2s ease-out forwards; font-size: 2rem; filter: drop-shadow(0 4px 6px rgba(0,0,0,.4)); pointer-events: none; }
+.shiny-text { background: linear-gradient(90deg,#fff,#ffe27a,#fff); background-size: 200% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: shine 3s linear infinite; }

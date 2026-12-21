@@ -71,6 +71,7 @@ export function registerSocket(socket: S, registry: Registry) {
   };
   socket.on('player:ready', guard((r, p, ready: boolean) => r.setReady(p.id, ready)));
   socket.on('room:filters', guard((r, p, f) => r.setFilters(p.id, f)));
+  socket.on('room:settings', guard((r, p, st) => r.setSettings(p.id, st)));
   socket.on('game:start', (ack) => {
     if (!room || !me) return fail(ack, 'Not in a room');
     const err = room.start(me.id);
@@ -84,7 +85,13 @@ export function registerSocket(socket: S, registry: Registry) {
   socket.on('tab:back', guard((r, p) => r.tabBack(p.id)));
   socket.on('cheat:vote', guard((r, p, v) => r.voteCheat(p.id, v?.id, !!v?.yes)));
   socket.on('guess', guard((r, p, text) => r.guess(p.id, text)));
-  socket.on('hint', guard((r, p, h) => r.hint(p.id, h?.field, h?.count)));
+  socket.on('hint', guard((r, p, h) => r.hint(p.id, h?.field, h?.count ?? null)));
+  socket.on('emoji:set', guard((r, p, tray) => r.setEmojis(p.id, tray)));
+  socket.on('emoji:bonus', guard((r, p, e) => r.bonusEmoji(p.id, e)));
+  socket.on('stage:send', guard((r, p) => r.send(p.id)));
+  socket.on('turn:skip', guard((r, p) => r.skipMovie(p.id)));
+  socket.on('timer:extend', guard((r, p) => r.extendTimer(p.id)));
+  socket.on('emoji:react', guard((r, p, e) => r.emojiReact(p.id, e)));
   socket.on('story', guard((r, p, t) => r.story(p.id, t)));
   socket.on('stroke', guard((r, p, s) => r.stroke(p.id, s)));
   socket.on('stroke:undo', guard((r, p) => r.undoStroke(p.id)));

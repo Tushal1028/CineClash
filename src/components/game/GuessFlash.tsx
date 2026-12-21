@@ -44,8 +44,9 @@ export function GuessFlash({ turn, players, myId }: { turn: Turn; players: Playe
       let next: Flash | null = null;
       if (f.kind === 'correct') {
         const pts = f.text.match(/\+(\d+)/)?.[1];
+        const extras = f.tags?.length ? ` · ${f.tags.map((t) => ({ first: 'first!', steal: 'steal!', streak: 'streak!', fewer: 'few emojis', team: 'team' })[t]).join(' ')}` : '';
         next = mine
-          ? { id: f.id, tone: 'right', title: 'Correct!', sub: pts ? `+${pts} points` : undefined }
+          ? { id: f.id, tone: 'right', title: f.tags?.includes('steal') ? 'Stolen!' : 'Correct!', sub: pts ? `+${pts} points${extras}` : undefined }
           : { id: f.id, tone: 'other', title: `${who} got it!`, sub: turn.clueGiverId === myId && pts ? `+25 for you as clue giver` : undefined };
       } else if (f.kind === 'close' && mine) {
         next = { id: f.id, tone: 'close', title: 'So close!', sub: 'Almost there — try again' };
@@ -63,7 +64,7 @@ export function GuessFlash({ turn, players, myId }: { turn: Turn; players: Playe
   }, [flash]);
 
   return (
-    <div className="pointer-events-none absolute inset-x-0 top-[28%] z-40 flex justify-center px-4">
+    <div className="pointer-events-none absolute inset-x-0 top-[14%] z-40 flex justify-center px-4 sm:top-[28%]">
       <AnimatePresence>
         {flash && (
           <motion.div
@@ -76,12 +77,12 @@ export function GuessFlash({ turn, players, myId }: { turn: Turn; players: Playe
             }
             exit={{ scale: 0.8, opacity: 0, y: -20 }}
             transition={{ duration: flash.tone === 'wrong' ? 0.45 : 0.5, ease: 'easeOut' }}
-            className="rounded-[2rem] px-8 py-4 text-center shadow-pop"
+            className="max-w-full rounded-[1.6rem] px-5 py-2 text-center shadow-pop sm:rounded-[2rem] sm:px-8 sm:py-4"
             style={{ background: TONES[flash.tone].bg, border: '4px solid #fff', textShadow: '0 3px 0 rgba(0,0,0,.25)' }}
           >
-            <div className="mb-1 grid place-items-center"><span className="grid h-14 w-14 place-items-center rounded-full bg-white/25"><Icon name={TONES[flash.tone].icon} size={34} strokeWidth={2.75} /></span></div>
-            <div className="text-2xl font-bold sm:text-4xl">{flash.title}</div>
-            {flash.sub && <div className="text-sm font-semibold text-white/95 sm:text-lg">{flash.sub}</div>}
+            <div className="mb-1 hidden place-items-center sm:grid"><span className="grid h-14 w-14 place-items-center rounded-full bg-white/25"><Icon name={TONES[flash.tone].icon} size={34} strokeWidth={2.75} /></span></div>
+            <div className="flex items-center justify-center gap-2 text-xl font-bold sm:text-4xl"><Icon name={TONES[flash.tone].icon} size={24} strokeWidth={2.75} className="sm:hidden" />{flash.title}</div>
+            {flash.sub && <div className="text-xs font-semibold text-white/95 sm:text-lg">{flash.sub}</div>}
           </motion.div>
         )}
       </AnimatePresence>

@@ -1,5 +1,5 @@
 import type { HintCount } from './hints';
-import type { AvatarConfig, Filters, Hints, Reaction, Reveal, Room, Stroke, Turn } from './types';
+import type { AvatarConfig, Filters, GameSettings, Hints, Reaction, Reveal, Room, Stroke, Turn } from './types';
 
 export type Phase = 'none' | 'lobby' | 'game' | 'reveal' | 'final';
 
@@ -21,6 +21,8 @@ export interface ClientToServerEvents {
   'room:leave': () => void;
   'player:ready': (ready: boolean) => void;
   'room:filters': (filters: Filters) => void;
+  /** Host only, lobby only: game mode, number of rounds and which stages are on. */
+  'room:settings': (settings: GameSettings) => void;
   'game:start': (ack?: Ack) => void;
   'game:again': () => void;
   'game:lobby': () => void;
@@ -29,8 +31,23 @@ export interface ClientToServerEvents {
   'tab:back': () => void;
   'cheat:vote': (p: { id: string; yes: boolean }) => void;
   guess: (text: string) => void;
-  /** The server builds the hint text from the secret; the giver only chooses how many words to reveal. */
-  hint: (p: { field: keyof Hints; count: HintCount }) => void;
+  /**
+   * Build phase: the giver picks how many words of a hint to reveal (null removes it). The server keeps this as a private
+   * draft and builds the text from the secret; guessers see nothing until `stage:send` (or the build cap) reveals it.
+   */
+  hint: (p: { field: keyof Hints; count: HintCount | null }) => void;
+  /** Build phase of the emoji stage: the whole tray ("|" separates words). The server validates every entry. */
+  'emoji:set': (tray: string[]) => void;
+  /** The 7th emoji, allowed once the bonus slot has unlocked during guessing. */
+  'emoji:bonus': (emoji: string) => void;
+  /** Clue giver: end the build phase now ("Send hints" / "Send emojis") and start the guessing timer. */
+  'stage:send': () => void;
+  /** Clue giver: swap the movie for another one (limited, and only before anybody has solved it). */
+  'turn:skip': () => void;
+  /** Host: add time to the current phase (limited per turn). */
+  'timer:extend': () => void;
+  /** A floating emoji reaction, rate-limited. */
+  'emoji:react': (emoji: string) => void;
   story: (text: string) => void;
   stroke: (s: Stroke) => void;
   'stroke:undo': () => void;

@@ -32,3 +32,6 @@ export function hintText(field: HintField, movie: Movie, count: HintCount): stri
   const name = words(movie[field]);
   return (count === 'all' ? name : name.slice(0, count)).join(' ');
 }
+
+/** The giver's un-sent hint choices (how many words per hint). */
+export type HintDraft = Partial<Record<HintField, HintCount>>;

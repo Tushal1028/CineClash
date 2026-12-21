@@ -1,10 +1,12 @@
 'use client';
-import { Component, type ErrorInfo, type ReactNode } from 'react';
+import { Component, useEffect, type ErrorInfo, type ReactNode } from 'react';
 import { motion } from 'framer-motion';
 import { useGame } from '@/lib/store';
 import { Backdrop, type BackdropVariant } from '@/components/ui/Backdrop';
 import { Toast } from '@/components/ui/Toast';
 import { Icon } from '@/components/ui/Icon';
+import { SoundToggle } from '@/components/ui/SoundToggle';
+import { installAudioUnlock, music } from '@/lib/sfx';
 import { CheatBanner } from '@/components/game/CheatBanner';
 import { useTabWatch } from '@/hooks/useTabWatch';
 import { HomeScreen } from './HomeScreen';
@@ -50,6 +52,8 @@ export default function App() {
   const screen = useGame((s) => s.screen);
   const Screen = SCREENS[screen];
   const isGuesser = useGame((s) => !!s.turn && s.turn.clueGiverId !== s.myId);
+  // Background music starts with the first tap or key press (browsers block sound before that) and follows the mute switch.
+  useEffect(() => { installAudioUnlock(); music.start(); return () => music.stop(); }, []);
   // Guessers who leave the tab during a turn get reported to the server (it runs the 6s rule and the vote).
   useTabWatch(screen === 'game' && isGuesser);
   return (
@@ -65,6 +69,7 @@ export default function App() {
       >
         <ScreenBoundary resetKey={screen}><Screen /></ScreenBoundary>
       </motion.div>
+      {(screen === 'home' || screen === 'setup') && <div className="absolute bottom-2 left-2 z-20"><SoundToggle /></div>}
       <CheatBanner />
       <Toast />
     </main>

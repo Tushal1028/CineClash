@@ -1,6 +1,6 @@
 # CineClash 🎬
 
-Multiplayer movie-guessing party game (2–10 players). Hint it → draw it → tell it.
+Multiplayer movie-guessing party game (2–10 players). Hint it → emoji it → tell it.
 
 ## Run
 
@@ -44,3 +44,15 @@ One free Render web service runs the whole thing (Next.js pages + Socket.IO game
 
 Notes: the free plan sleeps after ~15 min without traffic (first visit then takes ~30–60 s to wake up and
 any open rooms are lost, because rooms live in memory). Run a single instance only.
+
+
+## Stages, modes and settings
+
+- **Word Hints** and **Emoji It!** are two-phase: the clue giver builds in private for up to 25s (a draft only they can see), then presses *Send* (or the cap auto-sends) and everyone sees it at once. Only then does the 30s guessing timer start. An empty tray skips the stage. **Story Time** is a single guessing phase.
+- Emoji It!: up to 6 emojis with `|` word breaks; letters, numbers and regional-indicator flags are rejected on the server too. A 7th bonus emoji unlocks 15s into guessing.
+- Scoring: stage base (hints 100, emoji 60, story 40) + time bonus, plus first-guess, streak, fewer-emoji, steal and team bonuses. One award per player per movie.
+- Host settings (lobby): rounds (1–10), stage toggles, mode (Emoji, Speed round, Team). Host can also extend the timer (+15s, 3 times) and stop the game; the clue giver can skip a movie (2 per turn).
+- Drawing is kept behind `DRAW_MODE_ENABLED` in `shared/constants.ts` (off by default).
+- Sound: synthesized in `src/lib/sfx.ts`, mute toggle persisted in localStorage.
+- Movies are not repeated within a room; difficulty uses TMDB popularity and vote count.
+- Try the UI without a server: `?mock=1` (add `&fast=1` for short timers).

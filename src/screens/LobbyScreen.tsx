@@ -6,6 +6,8 @@ import { transport, useGame } from '@/lib/store';
 import { LobbyStage } from '@/components/three/Stages';
 import { FilterPanel } from '@/components/lobby/FilterPanel';
 import { RoomCode } from '@/components/lobby/RoomCode';
+import { SettingsPanel } from '@/components/lobby/SettingsPanel';
+import { SoundToggle } from '@/components/ui/SoundToggle';
 import { BigButton } from '@/components/ui/BigButton';
 import { Icon } from '@/components/ui/Icon';
 
@@ -24,7 +26,9 @@ export function LobbyScreen() {
 
   const panel = (
     <div className="glass flex max-h-full flex-col gap-3 overflow-y-auto rounded-[2rem] p-5">
-      <h2 className="flex items-center gap-2 text-xl font-bold"><Icon name="clapper" size={22} /> Movie rules</h2>
+      <h2 className="flex items-center gap-2 text-xl font-bold"><Icon name="sliders" size={22} /> Game settings</h2>
+      <SettingsPanel settings={room.settings} editable={isHost} />
+      <h2 className="mt-1 flex items-center gap-2 border-t border-white/20 pt-3 text-xl font-bold"><Icon name="clapper" size={22} /> Movie rules</h2>
       <FilterPanel filters={room.filters} editable={isHost} onChange={transport.updateFilters.bind(transport)} />
     </div>
   );
@@ -39,6 +43,7 @@ export function LobbyScreen() {
             <div className="pill pointer-events-none inline-flex items-center gap-1.5"><Icon name="users" size={14} /> {room.players.length}/{MAX_PLAYERS} players · {readyCount} ready</div>
           </div>
           <div className="pointer-events-auto flex gap-2">
+            <SoundToggle />
             <button className="pill inline-flex items-center gap-1 lg:hidden" onClick={() => setRulesOpen(true)}><Icon name="sliders" size={14} /> Rules</button>
             <button className="pill inline-flex items-center gap-1" onClick={() => transport.leaveRoom()}><Icon name="logout" size={14} /> Leave</button>
           </div>

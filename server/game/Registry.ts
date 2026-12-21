@@ -1,5 +1,6 @@
 import type { Server } from 'socket.io';
 import type { ClientToServerEvents, ServerToClientEvents } from '../../shared/events';
+import { pickMovieForRoom } from '../movies/tmdb';
 import { DEFAULT_CONFIG, GameRoom, type RoomConfig } from './GameRoom';
 
 export type IO = Server<ClientToServerEvents, ServerToClientEvents>;
@@ -11,7 +12,11 @@ export class Registry {
   private rooms = new Map<string, GameRoom>();
   private sweeper: NodeJS.Timeout;
 
-  constructor(readonly io: IO, private cfg: RoomConfig = DEFAULT_CONFIG) {
+  private cfg: RoomConfig;
+
+  constructor(readonly io: IO, cfg: RoomConfig = DEFAULT_CONFIG) {
+    // Real games draw their movies from TMDB (falling back to the built-in set); rooms never repeat a movie.
+    this.cfg = { pickMovie: pickMovieForRoom, ...cfg };
     // Delete rooms that have been empty for 2 minutes.
     this.sweeper = setInterval(() => {
       for (const [code, room] of this.rooms) {

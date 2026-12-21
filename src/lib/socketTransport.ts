@@ -2,7 +2,7 @@ import { io, type Socket } from 'socket.io-client';
 import type { StoreApi } from 'zustand';
 import type { ClientToServerEvents, ServerToClientEvents, StateMsg } from '@shared/events';
 import type { HintCount } from '@shared/hints';
-import type { AvatarConfig, Filters, Hints, Reaction, Stroke } from '@shared/types';
+import type { AvatarConfig, Filters, GameSettings, Hints, Reaction, Stroke } from '@shared/types';
 import type { GameStore } from './store';
 import type { Transport } from './transport';
 
@@ -59,7 +59,13 @@ export class SocketTransport implements Transport {
     this.inRoom = true;
     // Convert server timestamps into this machine's clock so countdowns agree across clients.
     const skew = msg.serverNow - Date.now();
-    const turn = msg.turn ? { ...msg.turn, stageEndsAt: msg.turn.stageEndsAt - skew } : null;
+    const turn = msg.turn ? {
+      ...msg.turn,
+      stageEndsAt: msg.turn.stageEndsAt - skew,
+      bonusUnlockAt: msg.turn.bonusUnlockAt === undefined ? undefined : msg.turn.bonusUnlockAt - skew,
+      stealUntil: msg.turn.stealUntil === undefined ? undefined : msg.turn.stealUntil - skew,
+      reactions: msg.turn.reactions.map((r) => ({ ...r, at: r.at - skew })),
+    } : null;
     const reveal = msg.reveal ? { ...msg.reveal, nextAt: msg.reveal.nextAt - skew } : null;
     const screen = msg.phase === 'lobby' ? 'lobby' : msg.phase === 'game' ? 'game' : msg.phase === 'reveal' ? 'reveal' : 'final';
     this.store.setState({ myId: msg.myId, room: msg.room, turn, reveal, screen });
@@ -72,9 +78,16 @@ export class SocketTransport implements Transport {
   leaveRoom() { this.socket.emit('room:leave'); sessionStorage.removeItem(TOKEN_KEY); }
   setReady(ready: boolean) { this.socket.emit('player:ready', ready); }
   updateFilters(filters: Filters) { this.socket.emit('room:filters', filters); }
+  updateSettings(settings: GameSettings) { this.socket.emit('room:settings', settings); }
   startGame() { this.socket.emit('game:start', this.ack as never); }
   guess(text: string) { this.socket.emit('guess', text); }
-  submitHint(field: keyof Hints, count: HintCount) { this.socket.emit('hint', { field, count }); }
+  setHint(field: keyof Hints, count: HintCount | null) { this.socket.emit('hint', { field, count }); }
+  setEmojis(tray: string[]) { this.socket.emit('emoji:set', tray); }
+  setBonusEmoji(emoji: string) { this.socket.emit('emoji:bonus', emoji); }
+  sendStage() { this.socket.emit('stage:send'); }
+  skipMovie() { this.socket.emit('turn:skip'); }
+  extendTimer() { this.socket.emit('timer:extend'); }
+  sendEmojiReaction(emoji: string) { this.socket.emit('emoji:react', emoji); }
   submitStory(text: string) { this.socket.emit('story', text); }
   addStroke(stroke: Stroke) { this.socket.emit('stroke', stroke); }
   undoStroke() { this.socket.emit('stroke:undo'); }

@@ -91,10 +91,12 @@ export function matchesFilters(m: Movie, f: Filters): boolean {
   return true;
 }
 
-/** Picks a random unused movie matching the filters; relaxes the filters if the pool is exhausted. */
-export function pickMovie(f: Filters, used: Set<string>): Movie {
+/**
+ * Picks a random unused movie matching the filters; relaxes the filters if that pool is exhausted.
+ * Returns null once every movie has been used, so a room never repeats a movie.
+ */
+export function pickMovie(f: Filters, used: Set<string>): Movie | null {
   const strict = MOVIES.filter((m) => matchesFilters(m, f) && !used.has(m.id));
   const pool = strict.length ? strict : MOVIES.filter((m) => !used.has(m.id));
-  const list = pool.length ? pool : MOVIES;
-  return list[Math.floor(Math.random() * list.length)];
+  return pool.length ? pool[Math.floor(Math.random() * pool.length)] : null;
 }

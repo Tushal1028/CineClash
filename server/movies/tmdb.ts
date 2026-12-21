@@ -1,4 +1,5 @@
 import { yearRange } from '../../shared/constants';
+import { classifyDifficulty } from '../../shared/difficulty';
 import { MOVIES, pickMovie as pickMock } from '../../shared/movies';
 import type { Difficulty, Filters, Genre, Industry, Movie } from '../../shared/types';
 
@@ -25,6 +26,7 @@ const BANDS: Record<'big' | 'small', Record<Exclude<Difficulty, 'all'>, [number,
 
 interface TmdbMovie {
   id: number; title: string; release_date?: string; overview?: string; tagline?: string; runtime?: number | null; vote_average?: number;
+  vote_count?: number; popularity?: number;
   poster_path?: string | null; genres?: { id: number }[];
   credits?: { cast?: { name: string; gender: number; order: number }[]; crew?: { name: string; job: string }[] };
 }
@@ -33,7 +35,12 @@ interface TmdbMovie {
 const RECENT_MAX = 200;
 const recent: string[] = [];
 const remember = (id: string) => { recent.push(id); if (recent.length > RECENT_MAX) recent.shift(); };
-const SORTS = ['popularity.desc', 'vote_count.desc', 'vote_average.desc'];
+// Famous films surface when sorting by popularity / votes; cult ones by rating, so sort order follows the requested level too.
+const SORTS: Record<Exclude<Difficulty, 'all'>, string[]> = {
+  easy: ['popularity.desc', 'vote_count.desc'],
+  medium: ['popularity.desc', 'vote_count.desc', 'vote_average.desc'],
+  hard: ['vote_average.desc', 'vote_count.desc', 'popularity.desc'],
+};
 const MAX_PAGE = 25;
 
 const rand = <T,>(a: T[]): T => a[Math.floor(Math.random() * a.length)];
@@ -58,7 +65,7 @@ async function pickFromTmdb(filters: Filters, used: Set<string>, key: string): P
   const [minVotes, maxVotes] = BANDS[industry === 'hollywood' ? 'big' : 'small'][diff];
 
   const base: Record<string, string | number> = {
-    sort_by: rand(SORTS), include_adult: 'false',
+    sort_by: rand(SORTS[diff]), include_adult: 'false',
     'primary_release_date.gte': `${from}-01-01`, 'primary_release_date.lte': new Date(`${to}-12-31`) > new Date() ? new Date().toISOString().slice(0, 10) : `${to}-12-31`,
     with_original_language: LANGS[industry].join('|'),
   };
@@ -71,6 +78,7 @@ async function pickFromTmdb(filters: Filters, used: Set<string>, key: string): P
     { 'vote_count.gte': 5 },
   ];
   let candidates: { id: number }[] = [];
+  let strictTier = true;
   for (const tier of tiers) {
     const params = { ...base, ...tier };
     const first = await get<{ results: { id: number }[]; total_pages: number }>('/discover/movie', { ...params, page: 1 }, key);
@@ -82,33 +90,47 @@ async function pickFromTmdb(filters: Filters, used: Set<string>, key: string): P
       if (seen.has(pageNo)) continue;
       seen.add(pageNo);
       const res = pageNo === 1 ? first : await get<{ results: { id: number }[] }>('/discover/movie', { ...params, page: pageNo }, key);
+      // A movie is never repeated within a room (`used`) or across rooms for a while (`recent`).
       candidates = res.results.filter((r) => !used.has(`tmdb:${r.id}`) && !recent.includes(`tmdb:${r.id}`));
     }
     if (candidates.length) break;
+    strictTier = false;
   }
   if (!candidates.length) throw new Error('no TMDB candidates');
-  const chosen = rand(candidates);
-  const detail = await get<TmdbMovie>(`/movie/${chosen.id}`, { append_to_response: 'credits' }, key);
 
-  const cast = detail.credits?.cast ?? [];
-  const actor = cast.find((c) => c.gender === 2)?.name;
-  const actress = cast.find((c) => c.gender === 1)?.name;
-  if (!detail.title || !actor || !actress) throw new Error('incomplete TMDB movie');
-  const year = Number((detail.release_date ?? '').slice(0, 4)) || from;
-  return {
-    id: `tmdb:${detail.id}`, title: detail.title, year, industry, difficulty: diff,
-    genres: (detail.genres ?? []).map((g) => GENRE_BY_ID[g.id]).filter(Boolean),
-    director: detail.credits?.crew?.find((c) => c.job === 'Director')?.name ?? 'Unknown',
-    actor, actress, cast: cast.slice(0, 5).map((c) => c.name),
-    overview: detail.overview ?? '', story: detail.overview ?? '', tagline: detail.tagline || '',
-    rating: Math.round((detail.vote_average ?? 0) * 10) / 10, runtime: detail.runtime ?? 0,
-    colors: ['#7c3aed', '#1b1140'],
-    posterUrl: detail.poster_path ? IMG + detail.poster_path : undefined,
-  };
+  // Rate each candidate from its real vote count AND popularity; prefer one that matches the wanted level.
+  let fallback: Movie | null = null;
+  for (const chosen of [...candidates].sort(() => Math.random() - 0.5).slice(0, 4)) {
+    const detail = await get<TmdbMovie>(`/movie/${chosen.id}`, { append_to_response: 'credits' }, key);
+    const cast = detail.credits?.cast ?? [];
+    const actor = cast.find((c) => c.gender === 2)?.name;
+    const actress = cast.find((c) => c.gender === 1)?.name;
+    if (!detail.title || !actor || !actress) continue;
+    const year = Number((detail.release_date ?? '').slice(0, 4)) || from;
+    const level = classifyDifficulty(detail.vote_count ?? 0, detail.popularity ?? 0, industry);
+    const movie: Movie = {
+      id: `tmdb:${detail.id}`, title: detail.title, year, industry, difficulty: level,
+      genres: (detail.genres ?? []).map((g) => GENRE_BY_ID[g.id]).filter(Boolean),
+      director: detail.credits?.crew?.find((c) => c.job === 'Director')?.name ?? 'Unknown',
+      actor, actress, cast: cast.slice(0, 5).map((c) => c.name),
+      overview: detail.overview ?? '', story: detail.overview ?? '', tagline: detail.tagline || '',
+      rating: Math.round((detail.vote_average ?? 0) * 10) / 10, runtime: detail.runtime ?? 0,
+      colors: ['#7c3aed', '#1b1140'],
+      posterUrl: detail.poster_path ? IMG + detail.poster_path : undefined,
+      popularity: detail.popularity, votes: detail.vote_count,
+    };
+    if (!strictTier || level === diff) return movie;
+    fallback ??= movie;
+  }
+  if (!fallback) throw new Error('incomplete TMDB movie');
+  return fallback;
 }
 
-/** TMDB when TMDB_API_KEY is set (falls back to the built-in sample set on any failure). */
-export async function pickMovieForRoom(filters: Filters, used: Set<string>): Promise<Movie> {
+/**
+ * TMDB when TMDB_API_KEY is set (falls back to the built-in sample set on any failure).
+ * Never returns a movie already in `used`; resolves to null when the built-in set has nothing left.
+ */
+export async function pickMovieForRoom(filters: Filters, used: Set<string>): Promise<Movie | null> {
   const key = process.env.TMDB_API_KEY?.trim();
   if (key) {
     for (let attempt = 0; attempt < 3; attempt++) {
@@ -117,8 +139,9 @@ export async function pickMovieForRoom(filters: Filters, used: Set<string>): Pro
       }
     }
   }
-  const m = pickMock(filters, new Set([...used, ...recent]));
-  remember(m.id);
+  // Prefer movies no room has seen recently, but a room's own history always wins over that preference.
+  const m = pickMock(filters, new Set([...used, ...recent])) ?? pickMock(filters, used);
+  if (m) remember(m.id);
   return m;
 }
 

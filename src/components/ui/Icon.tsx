@@ -4,7 +4,8 @@ import {
   Dices, DoorOpen, Drama, Eraser, Eye, Film, Flag, Flame, Frown, Gauge, Ghost, Globe, Hand, Heart, Hourglass, House, Landmark, Laugh,
   Lock, LogIn, LogOut, Medal, Megaphone, MessageCircle, MessageSquareText, Music, Palette, PartyPopper, PenLine, Play, RotateCcw, Rocket,
   Search, Siren, Skull, Smile, Sparkles, Star, SlidersHorizontal, Swords, Target, Timer, Trash2, Trophy, TriangleAlert, Undo2, UserRound,
-  Users, WifiOff, Zap, Check, type LucideIcon,
+  Users, WifiOff, Zap, Check, Volume2, VolumeX, History, SkipForward, Send, Smartphone, Minus, Plus, Delete, Split, TimerReset, Footprints,
+  type LucideIcon,
 } from 'lucide-react';
 
 /**
@@ -20,6 +21,8 @@ const ICONS = {
   eraser: Eraser, undo: Undo2, trash: Trash2, calendar: Calendar, timer: Timer, target: Target, frown: Frown, trophy: Trophy,
   medal: Medal, redo: RotateCcw, home: House, lock: Lock, copy: Copy, party: PartyPopper, brain: Brain, alert: CircleAlert,
   hand: Hand, warn: TriangleAlert, sparkles: Sparkles, film: Film, arrow: ArrowRight, flag: Flag, zap: Zap, eye: Eye,
+  volume: Volume2, mute: VolumeX, history: History, skip: SkipForward, send: Send, phone: Smartphone, minus: Minus, add: Plus,
+  backspace: Delete, split: Split, locked: Lock, addtime: TimerReset, steps: Footprints,
 } satisfies Record<string, LucideIcon>;
 
 export type IconName = keyof typeof ICONS;
